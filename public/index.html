@@ -2,9 +2,9 @@
 :root{color-scheme:dark;--bg:#090c13;--panel:#121a28;--line:#29374d;--text:#f4f7fc;--muted:#9baac0;--accent:#8b7cff;--cyan:#50d7e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#202342,transparent 40%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}header{padding:17px 20px;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}header small{display:block;color:var(--muted);font-size:11px;letter-spacing:.15em}main{max-width:1100px;margin:auto;padding:26px 16px 50px}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.16em}.sub{color:var(--muted);max-width:700px}.grid{display:grid;grid-template-columns:minmax(320px,.78fr) minmax(0,1.42fr);gap:18px;margin-top:24px;align-items:stretch}.panel{background:linear-gradient(145deg,#172133,#101622);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}h2{font-size:17px;margin:0 0 12px}label{display:block;margin:14px 0 7px;font-size:13px;font-weight:750}textarea,select{width:100%;padding:13px;border:1px solid #3a4b66;border-radius:11px;background:#080e18;color:white;font:inherit}textarea{min-height:210px;resize:vertical;font-size:17px;line-height:1.55}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:12px;background:linear-gradient(100deg,var(--accent),var(--cyan));color:#080b12;font:inherit;font-weight:850}.btn:disabled{opacity:.55}.viewer{height:min(68vh,680px);min-height:520px;background:radial-gradient(circle at center,#25324a,#0a101b 70%);border-radius:13px;overflow:hidden}.viewer canvas{width:100%;height:100%;display:block}.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}.download{display:none;color:#dffaff;background:#253449;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:750}.msg,.hint{font-size:12px;color:var(--muted);margin-top:8px}.notice{margin-top:14px;padding:12px;border:1px solid #66552f;border-radius:11px;color:#e9d8ad;font-size:12px}@media(max-width:780px){.grid{grid-template-columns:1fr}.viewer{height:48vh;min-height:340px}.panel{padding:15px}}
 </style></head><body><header>VICZX 3D FOUNDRY<small>CREATE • SHAPE • EXPORT</small></header><main><div class="eyebrow">YOUR 3D CREATION WORKSPACE</div><h1>Build detailed 3D assets from your ideas.</h1><p class="sub">Create anything: vehicles, monster trucks, creatures, characters, buildings, environments, machines, props, and original inventions. Describe it freely.</p><div class="grid"><section class="panel"><h2>✦ Create a model</h2><label for="assetType">Creation type (optional guidance)</label><select id="assetType"><option value="any" selected>Anything — decide from my prompt</option><option>Vehicle</option><option>Monster truck</option><option>Creature</option><option>Character</option><option>Building / architecture</option><option>Environment / world</option><option>Machine / robot</option><option>Prop / object</option></select><label for="prompt">Describe anything you want to create</label><textarea id="prompt" maxlength="2000" placeholder="Example: a highly detailed black-and-purple monster truck with enormous tires...&#10;Example: an original dragon creature with layered scales...&#10;Example: a futuristic castle surrounded by a glowing forest..."></textarea><div class="hint"><span id="count">0</span>/2000 characters</div><div class="row"><div><label for="quality">Mesh quality</label><select id="quality"><option value="draft">Fast Preview</option><option value="standard" selected>Balanced</option><option value="high">High Detail</option><option value="ultra">Ultra Detail</option></select></div><div><label>Export format</label><select disabled><option>GLB 3D model</option></select></div></div><button class="btn" id="generate">Generate 3D model ↗</button><div class="msg" id="message" role="status" aria-live="polite">Ready when you are.</div><div class="notice"><b>Engine status:</b> <span id="engineStatus">Local procedural engine ready — no GPU required.</span> The local procedural engine builds real 3D meshes in your browser. No GPU account, API key, credits, or external AI service required.</div></section><section class="panel"><h2>▧ 3D preview</h2><div class="viewer" id="viewer"></div><div class="tools"><span class="hint" id="info">No model loaded</span><a class="download" id="download" download="viczx-model.glb">⬇ Download GLB</a></div></section></div></main><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module">
 import * as THREE from "three";
-import { buildModel, exportGLB } from "./local-generator.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (()=>{const $=id=>document.getElementById(id),prompt=$("prompt"),btn=$("generate"),msg=$("message"),viewer=$("viewer"),dl=$("download");
-$("engineStatus").textContent="Local procedural engine ready — no GPU required.";
+$("engineStatus").textContent="Real AI backend installed. Secure server connection is checked when you generate.";
 prompt.addEventListener("input",()=> $("count").textContent=prompt.value.length);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1220);
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(4,3,5);
@@ -14,6 +14,43 @@ let model=null,blobUrl=null,drag=false,x0=0,y0=0,rx=0,ry=0,zoom=1;
 function size(){const r=viewer.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}new ResizeObserver(size).observe(viewer);size();
 function tick(){requestAnimationFrame(tick);if(model){model.rotation.x=rx;model.rotation.y=ry}camera.position.set(4*zoom,3*zoom,5*zoom);camera.lookAt(0,1,0);renderer.render(scene,camera)}tick();
 renderer.domElement.addEventListener("pointerdown",e=>{drag=true;x0=e.clientX;y0=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-x0)*.008;rx+=(e.clientY-y0)*.008;x0=e.clientX;y0=e.clientY});renderer.domElement.addEventListener("pointerup",()=>drag=false);renderer.domElement.addEventListener("pointercancel",()=>drag=false);renderer.domElement.addEventListener("wheel",e=>zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001)),{passive:true});
-btn.addEventListener("click",async()=>{const text=prompt.value.trim();if(!text){msg.textContent="Describe what you want to create first.";prompt.focus();return}btn.disabled=true;btn.textContent="Building your 3D model…";msg.textContent="Creating geometry and assembling the model…";dl.style.display="none";try{const next=await buildModel(text,$("quality").value,$("assetType").value);if(model)scene.remove(model);model=next;scene.add(model);const bounds=new THREE.Box3().setFromObject(model),s=bounds.getSize(new THREE.Vector3()),c=bounds.getCenter(new THREE.Vector3());model.position.sub(c);model.position.y+=.15;const scale=2.8/(Math.max(s.x,s.y,s.z)||1);model.scale.setScalar(scale);rx=ry=0;zoom=1;const glb=await exportGLB(model);const blob=new Blob([glb],{type:"model/gltf-binary"});if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(blob);dl.href=blobUrl;dl.download="viczx-model.glb";dl.style.display="inline-block";$("info").textContent="3D model ready · GLB · "+(blob.size/1024).toFixed(1)+" KB";msg.textContent="Your model is ready! Drag the preview to rotate it."; }catch(e){console.error(e);msg.textContent="The model could not be built: "+e.message;}finally{btn.disabled=false;btn.textContent="Generate 3D model ↗";}});
+btn.addEventListener("click",async()=>{
+ const text=prompt.value.trim();
+ if(!text){msg.textContent="Describe what you want to create first.";prompt.focus();return}
+ if(text.length>1024){msg.textContent="Please shorten the description to 1024 characters for the AI model.";return}
+ btn.disabled=true;btn.textContent="Starting AI generation…";dl.style.display="none";msg.textContent="Sending your description to the real text-to-3D model…";
+ try{
+   const submit=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:text,quality: $("quality").value,category:$("assetType").value})});
+   const job=await submit.json().catch(()=>({}));
+   if(!submit.ok) throw new Error(job.error||"The secure AI service is not ready.");
+   const requestId=job.request_id;
+   if(!requestId) throw new Error("The AI service did not return a job ID.");
+   let result=null;
+   for(let attempt=0;attempt<180;attempt++){
+     await new Promise(resolve=>setTimeout(resolve,3000));
+     const check=await fetch("/api/status?request_id="+encodeURIComponent(requestId),{cache:"no-store"});
+     const state=await check.json().catch(()=>({}));
+     if(!check.ok) throw new Error(state.error||"Could not check generation progress.");
+     if(state.status==="FAILED") throw new Error(state.error||"The AI model could not complete this generation.");
+     if(state.status==="COMPLETED"){result=state;break}
+     msg.textContent=state.status==="IN_QUEUE"?"Your model is queued"+(state.queue_position!=null?" · position "+state.queue_position:"")+"…":"AI is generating your 3D geometry and textures…";
+   }
+   if(!result) throw new Error("Generation is taking longer than expected. Your job may still be processing; try again shortly.");
+   msg.textContent="Loading your generated 3D model into the preview…";
+   const loader=new GLTFLoader();
+   const gltf=await loader.loadAsync(result.model_url);
+   const next=gltf.scene;
+   if(model)scene.remove(model);
+   model=next;scene.add(model);
+   const bounds=new THREE.Box3().setFromObject(model),s=bounds.getSize(new THREE.Vector3()),c=bounds.getCenter(new THREE.Vector3());
+   model.position.sub(c);model.position.y+=.15;
+   const scale=3.0/(Math.max(s.x,s.y,s.z)||1);model.scale.setScalar(scale);
+   rx=ry=0;zoom=1;
+   dl.href=result.model_url;dl.download="viczx-ai-model.glb";dl.target="_blank";dl.style.display="inline-block";
+   $("info").textContent="AI-generated 3D model · GLB";
+   msg.textContent="Your AI-generated model is ready! Drag the preview to rotate it.";
+ }catch(e){console.error(e);msg.textContent=e.message||"The AI generation failed. Please try again."}
+ finally{btn.disabled=false;btn.textContent="Generate AI 3D model ↗"}
+});;
 })();
 </script></body></html>
