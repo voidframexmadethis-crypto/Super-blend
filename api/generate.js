@@ -1,6 +1,6 @@
 function build(prompt, quality) {
  const p=prompt.toLowerCase(), seg=quality==="high"?48:quality==="draft"?16:28;
- let kind=/\\b(cube|box|crate|block|house)\\b/.test(p)?"box":/\\b(cylinder|pipe|tube|can|barrel)\\b/.test(p)?"cylinder":/\\b(cone|spike|rocket|mountain)\\b/.test(p)?"cone":/\\b(sphere|ball|planet|moon)\\b/.test(p)?"sphere":"sculpt";
+ let kind=/\b(cube|box|crate|block|house)\b/.test(p)?"box":/\b(cylinder|pipe|tube|can|barrel)\b/.test(p)?"cylinder":/\b(cone|spike|rocket|mountain)\b/.test(p)?"cone":/\b(sphere|ball|planet|moon)\b/.test(p)?"sphere":"sculpt";
  const pos=[], nor=[], idx=[];
  const add=(x,y,z,nx,ny,nz)=>{pos.push(x,y,z);const l=Math.hypot(nx,ny,nz)||1;nor.push(nx/l,ny/l,nz/l)};
  if(kind==="box"){
@@ -15,7 +15,7 @@ function build(prompt, quality) {
   for(let y=0;y<=rings;y++){const phi=y/rings*Math.PI;for(let x=0;x<=seg;x++){const theta=x/seg*Math.PI*2,nx=Math.sin(phi)*Math.cos(theta),ny=Math.cos(phi),nz=Math.sin(phi)*Math.sin(theta);const r=kind==="sculpt"?1+.1*Math.sin(theta*3)*Math.sin(phi*4)+.045*Math.cos(theta*5+phi*3):1;add(nx*r,ny*r,nz*r,nx,ny,nz)}}
   for(let y=0;y<rings;y++)for(let x=0;x<seg;x++){const a=y*(seg+1)+x,b=a+seg+1;idx.push(a,b,a+1,a+1,b,b+1)}
  }
- let color=[.48,.62,.82,1];if(/\\bred\\b/.test(p))color=[.82,.16,.14,1];else if(/\\bblue\\b/.test(p))color=[.12,.38,.88,1];else if(/\\bgreen\\b/.test(p))color=[.16,.62,.3,1];else if(/\\bgold(en)?\\b/.test(p))color=[.88,.62,.12,1];else if(/\\bblack\\b/.test(p))color=[.1,.11,.14,1];else if(/\\bwhite\\b/.test(p))color=[.88,.9,.93,1];
+ let color=[.48,.62,.82,1];if(/\bred\b/.test(p))color=[.82,.16,.14,1];else if(/\bblue\b/.test(p))color=[.12,.38,.88,1];else if(/\bgreen\b/.test(p))color=[.16,.62,.3,1];else if(/\bgold(en)?\b/.test(p))color=[.88,.62,.12,1];else if(/\bblack\b/.test(p))color=[.1,.11,.14,1];else if(/\bwhite\b/.test(p))color=[.88,.9,.93,1];
  return {pos,nor,idx,color,kind};
 }
 function glb(m){
