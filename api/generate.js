@@ -53,9 +53,9 @@ module.exports = async (req, res) => {
     });
 
     if (!upstream.ok) {
-      const detail = await upstream.text();
+      const detail = await upstream.json().catch(() => ({}));
       return res.status(upstream.status >= 500 ? 502 : upstream.status).json({
-        error: detail.slice(0, 500) || "The TRELLIS worker could not generate this model."
+        error: detail.detail || detail.error || "The TRELLIS worker could not generate this model."
       });
     }
 
