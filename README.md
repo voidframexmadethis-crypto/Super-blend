@@ -10,8 +10,12 @@ A self-contained, Vercel-deployable 3D creation studio.
 - Downloadable GLB files.
 - No accounts, API keys, credit counter, or daily quota.
 
-## Important capability note
-This version is a procedural 3D generator, not a neural text-to-3D AI model. It maps prompt keywords to real 3D geometry. A true generative AI model requires a separately hosted inference engine and GPU compute; Vercel serverless functions are not suitable for hosting a large 3D model.
+## AI engine connection
+The Vercel API now forwards generation requests to an authenticated external TRELLIS GPU worker. The worker implementation is in `worker/` and loads Microsoft's official `microsoft/TRELLIS-text-xlarge` direct text-to-3D model. The AI engine is only active after a compatible GPU worker is deployed and the two server-side Vercel environment variables are set.
+
+Until that external worker is connected, the API returns HTTP 503 and explicitly reports that the AI engine is unavailable. It does not substitute a procedural placeholder.
+
+See `worker/README.md` for the worker contract and deployment requirements. A GPU host is still required; Vercel hosts the studio and gateway, not the CUDA model.
 
 ## Deploy to Vercel
 Import this repository into Vercel. Framework preset: Other. Build command: blank. Output directory: public. No environment variables are required.
