@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
         "X-Worker-Token": workerSecret
       },
       body: JSON.stringify({ prompt, quality }),
-      signal: AbortSignal.timeout(60000)
+      signal: AbortSignal.timeout(240000)
     });
 
     if (!upstream.ok) {
