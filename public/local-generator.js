@@ -37,6 +37,45 @@ function truck(prompt){
  for(let i=0;i<5;i++)sphere(g,"roof lamp",[.09,.09,.09],[-.48+i*.21,3.12,0],glow);
  g.userData.description=prompt;return g;
 }
+function lowrider(prompt){
+ const g=new THREE.Group();g.name="Custom Lowrider Coupe";
+ const paint=mat(/blue|cyan/i.test(prompt)?0x1264bd:/red/i.test(prompt)?0xb51f32:/green/i.test(prompt)?0x16734b:/purple/i.test(prompt)?0x6739b7:/white|pearl/i.test(prompt)?0xf0eee8:0x171923,.72,.2);
+ const rubber=mat(0x111318,0,.9),chrome=mat(0xcbd5df,.95,.16),glass=mat(0x10283d,.55,.12),dark=mat(0x202632,.65,.3),gold=mat(0xd9b45b,.8,.2);
+ // Long, low classic coupe body
+ box(g,"lower frame",[4.35,.22,1.72],[0,.73,0],dark);
+ box(g,"rocker panels",[3.7,.22,1.82],[0,.66,0],chrome);
+ box(g,"main body",[4.15,.58,1.82],[0,1.02,0],paint);
+ box(g,"long hood",[1.35,.2,1.78],[1.38,1.34,0],paint);
+ box(g,"rear deck",[1.12,.2,1.78],[-1.48,1.34,0],paint);
+ // Roof, pillars and windows
+ box(g,"roof",[1.78,.16,1.55],[-.05,2.12,0],paint);
+ for(const z of [-.76,.76]){
+   box(g,"front windshield",[.78,.62,.045],[.78,1.77,z],glass);
+   box(g,"rear glass",[.68,.55,.045],[-.82,1.78,z],glass);
+   box(g,"door glass",[.92,.48,.04],[-.05,1.82,z],glass);
+   box(g,"door chrome trim",[1.05,.045,.055],[-.08,1.48,z*1.02],chrome);
+   box(g,"door handle",[.22,.045,.04],[-.28,1.19,z*1.04],chrome);
+ }
+ for(const x of [-1.35,1.35])for(const z of [-.91,.91]){
+   cyl(g,"chrome wheel",[.43][0],[.43][0],.16,[x,.73,z],[Math.PI/2,0,0],chrome,48);
+   cyl(g,"whitewall tire",.46,.46,.3,[x,.73,z],[Math.PI/2,0,0],rubber,48);
+   torus(g,"whitewall ring",.39,.045,[x,.73,z+(z>0?.16:-.16)],[Math.PI/2,0,0],mat(0xe8e5d9));
+   cyl(g,"wire wheel hub",.31,.31,.32,[x,.73,z],[Math.PI/2,0,0],gold,48);
+   cyl(g,"center cap",.12,.12,.34,[x,.73,z+(z>0?.02:-.02)],[Math.PI/2,0,0],chrome,32);
+   for(let k=0;k<12;k++){const a=k*Math.PI/6;const spoke=box(g,"wire wheel spoke",[.025,.025,.28],[x+Math.cos(a)*.15,.73+Math.sin(a)*.15,z],[chrome][0]);spoke.rotation.z=a;}
+ }
+ // Low stance, visible hydraulic cylinders and suspension
+ for(const x of [-1.35,1.35])for(const z of [-.55,.55]){
+   cyl(g,"hydraulic ram",.075,.075,.38,[x,.88,z],[0,0,0],chrome,20);
+   cyl(g,"suspension spring",.11,.11,.28,[x,.91,z],[0,0,0],gold,20);
+ }
+ box(g,"front chrome bumper",[.18,.2,1.95],[2.12,.95,0],chrome);
+ box(g,"rear chrome bumper",[.18,.2,1.95],[-2.12,.95,0],chrome);
+ box(g,"front grille",[.04,.3,.8],[2.1,1.18,0],dark);
+ for(const z of [-.62,.62]){sphere(g,"round headlamp",[.09,.13,.13],[2.13,1.35,z],mat(0xffefc2));sphere(g,"tail lamp",[.06,.15,.12],[-2.09,1.27,z],mat(0xd51f32));}
+ box(g,"side mirror",[.18,.12,.16],[.55,1.8,.94],chrome);
+ g.userData.description=prompt;return g;
+}
 function creature(prompt){
  const g=new THREE.Group();g.name="Original Creature";const skin=mat(/ice|frost|blue/i.test(prompt)?0x5ab9cf:/red|fire/i.test(prompt)?0x9f342b:0x477b45,.12,.72),belly=mat(0xc6a66b),eye=mat(0xffc12f,.2,.18),horn=mat(0xe1dfd1,.25,.3);
  sphere(g,"torso",[1.05,.72,.58],[0,1.55,0],skin);sphere(g,"chest",[.62,.68,.55],[.68,1.58,0],skin);sphere(g,"belly plates",[.72,.48,.59],[.35,1.32,0],belly);
@@ -49,5 +88,5 @@ function creature(prompt){
 function building(prompt){const g=new THREE.Group();g.name="Original Building";const wall=mat(/white/i.test(prompt)?0xe5e8ee:0xb7a58c),roof=mat(0x343b50),trim=mat(0x6e8298,.5,.35);box(g,"foundation",[3,.25,2.5],[0,.15,0],trim);box(g,"main structure",[2.8,2.1,2.3],[0,1.3,0],wall);box(g,"roof",[3.2,.25,2.7],[0,2.48,0],roof);for(const x of [-.85,0,.85]){box(g,"front window",[.48,.75,.06],[x,1.55,1.18],mat(0x24465f,.4,.2));box(g,"window sill",[.58,.08,.12],[x,1.15,1.22],trim);}box(g,"entrance door",[.55,1.2,.08],[0,.82,1.2],roof);return g;}
 function generic(prompt){const g=new THREE.Group();g.name="Original Procedural Object";const a=mat(0x8b7cff,.25,.42),b=mat(0x50d7e8,.5,.25),d=mat(0x29374d,.65,.3);const words=prompt.toLowerCase();if(/sphere|ball|planet|moon|orb/.test(words))sphere(g,"main form",[1,1,1],[0,1,0],a);else if(/cone|spike|mountain/.test(words))cyl(g,"main form",0,1.0,2,[0,1,0],[0,0,0],a,48);else if(/cylinder|pipe|tank/.test(words))cyl(g,"main form",.8,.8,2,[0,1,0],[0,0,0],a,48);else box(g,"main form",[1.8,1.8,1.8],[0,1,0],a);sphere(g,"detail",[.32,.32,.32],[.9,1.6,.65],b);box(g,"base",[2.1,.18,2.1],[0,.08,0],d);return g;}
 function darkMat(){return mat(0x10151b);}
-export async function buildModel(prompt,quality="balanced"){const p=prompt.toLowerCase();let model;if(/monster truck|monster-truck|big[- ]wheel truck/.test(p))model=truck(prompt);else if(/dragon|monster|creature|beast|dinosaur|skinwalker|animal|alien/.test(p))model=creature(prompt);else if(/building|house|castle|tower|garage|warehouse/.test(p))model=building(prompt);else if(/truck|car|vehicle|bus|van|jeep|tractor/.test(p))model=truck(prompt);else model=generic(prompt);const detail=quality==="ultra"?2:quality==="high"?1:0;model.traverse(o=>{if(o.isMesh){o.geometry=o.geometry.clone();if(detail)o.geometry=o.geometry.toNonIndexed();}});return model;}
+export async function buildModel(prompt,quality="balanced",category="any"){const p=prompt.toLowerCase();let model;const kind=(category||"any").toLowerCase();if(/monster truck|monster-truck|big[- ]wheel truck/.test(p)||kind==="monster truck")model=truck(prompt);else if(/lowrider|hydraulics|classic coupe|impala|cadillac|donk/.test(p)||kind==="vehicle"&&/car|coupe|sedan|lowrider/.test(p))model=lowrider(prompt);else if(/dragon|monster|creature|beast|dinosaur|skinwalker|animal|alien/.test(p)||kind==="creature")model=creature(prompt);else if(/building|house|castle|tower|garage|warehouse/.test(p)||kind==="building / architecture")model=building(prompt);else if(/truck|car|vehicle|bus|van|jeep|tractor/.test(p)||kind==="vehicle")model=lowrider(prompt);else model=generic(prompt);const detail=quality==="ultra"?2:quality==="high"?1:0;model.traverse(o=>{if(o.isMesh){o.geometry=o.geometry.clone();if(detail)o.geometry=o.geometry.toNonIndexed();}});return model;}
 export async function exportGLB(model){return await new GLTFExporter().parseAsync(model,{binary:true,trs:false,onlyVisible:true});}
