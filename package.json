@@ -1,0 +1,12 @@
+{
+  "name": "viczx-3d-foundry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VICZX 3D Foundry - Vercel-ready procedural 3D generation studio",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
