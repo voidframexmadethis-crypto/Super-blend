@@ -64,7 +64,7 @@ def generate(body: GenerateRequest, x_worker_token: str | None = Header(default=
         try:
             outputs = pipeline.run(
                 body.prompt,
-                seed=None,
+                seed=42,
                 formats=["gaussian", "mesh"],
                 sparse_structure_sampler_params={"steps": steps_a, "cfg_strength": 7.5},
                 slat_sampler_params={"steps": steps_b, "cfg_strength": 7.5}
